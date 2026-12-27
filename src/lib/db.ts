@@ -1,4 +1,4 @@
-/** IndexedDB の薄いラッパー。kv = アプリの状態、photos = 写真（data URL） */
+/** IndexedDB の薄いラッパー。kv = アプリの状態、photos = 廃止した記録写真の旧データ（全消去・復元時に空にするためだけに残す） */
 let dbp: Promise<IDBDatabase> | null = null;
 
 function open(): Promise<IDBDatabase> {
@@ -65,38 +65,11 @@ export const saveKeys = (values: Record<string, unknown>) =>
     for (const [k, v] of Object.entries(values)) tx.objectStore('kv').put(v, k);
   });
 
-export const putPhoto = (id: string, data: string) =>
-  run<void>(['photos'], 'readwrite', (tx) => void tx.objectStore('photos').put(data, id));
-export const getPhoto = (id: string) => run<string | undefined>(['photos'], 'readonly', (tx) => tx.objectStore('photos').get(id));
-
-export async function allPhotos(): Promise<Record<string, string>> {
-  const out: Record<string, string> = {};
-  await run(['photos'], 'readonly', (tx) => {
-    const req = tx.objectStore('photos').openCursor();
-    req.onsuccess = () => {
-      const c = req.result;
-      if (!c) return;
-      out[String(c.key)] = c.value;
-      c.continue();
-    };
-  });
-  return out;
-}
-
-/** 状態と写真を 1 トランザクションで置き換える（途中で失敗したら元のまま） */
-export const replaceAll = (values: Record<string, unknown>, photos: Record<string, string>) =>
+/** 状態全体を 1 トランザクションで置き換える（途中で失敗したら元のまま） */
+export const replaceAll = (values: Record<string, unknown>) =>
   run<void>(['kv', 'photos'], 'readwrite', (tx) => {
     const kv = tx.objectStore('kv');
-    const ph = tx.objectStore('photos');
     kv.clear();
-    ph.clear();
+    tx.objectStore('photos').clear();
     for (const [k, v] of Object.entries(values)) kv.put(v, k);
-    for (const [k, v] of Object.entries(photos)) ph.put(v, k);
-  });
-
-export const prunePhotos = (keep: Set<string>) =>
-  run<void>(['photos'], 'readwrite', (tx) => {
-    const store = tx.objectStore('photos');
-    const req = store.getAllKeys();
-    req.onsuccess = () => req.result.forEach((k) => !keep.has(String(k)) && store.delete(k));
   });

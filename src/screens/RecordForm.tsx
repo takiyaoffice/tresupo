@@ -1,19 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { ExIcon, Icon } from '../components/Icon';
 import { ask, Chips, GenreTabs, Header, NumInput, toast } from '../components/ui';
-import { beginRecord, celebrate, DurationSheet, EntryEditor, Photo } from '../components/record';
-import { putPhoto } from '../lib/db';
-import { shrinkImage } from '../lib/file';
+import { beginRecord, celebrate, DurationSheet, EntryEditor } from '../components/record';
 import { isKey, mdw, today } from '../lib/date';
-import { clock, num, pace, setCount, uid, volume } from '../lib/format';
+import { clock, num, pace, setCount, volume } from '../lib/format';
 import { gameOf } from '../lib/game';
 import { byDateDesc, lastSets } from '../lib/stats';
 import { back, navigate, useRoute } from '../router';
 import { blankDraft, draftFor, draftFromTemplate, getState, saveRecord, setDraft, useApp } from '../store';
 import type { Draft, FieldKey, Genre, WorkoutRecord } from '../types';
 import { FIELDS_BY_GENRE } from '../data/defaults';
-
-const MAX_PHOTOS = 6;
 
 export function RecordForm({ editId }: { editId?: string }) {
   const s = useApp();
@@ -22,7 +18,6 @@ export function RecordForm({ editId }: { editId?: string }) {
   const d = s.drafts[slot];
   const [time, setTime] = useState(false);
   const stash = useRef<Partial<Record<Genre, Draft>>>({});
-  const file = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (editId) {
@@ -41,7 +36,7 @@ export function RecordForm({ editId }: { editId?: string }) {
 
   if (!d || (editId && d.id !== editId)) return null;
 
-  // 非同期処理（写真の縮小など）の後でも最新の下書きに対して更新する
+  // 常に最新の下書きに対して更新する
   const set = (p: Partial<Draft>) => {
     const cur = getState().drafts[slot];
     if (cur) setDraft(slot, { ...cur, ...p, touched: true });
@@ -59,9 +54,9 @@ export function RecordForm({ editId }: { editId?: string }) {
     if (genre === d.genre) return;
     stash.current[d.genre] = d;
     const n = stash.current[genre] ?? draftFor(genre, d.date);
-    // 共通の入力（日付・メモ・写真など）は引き継ぎ、種目に固有の入力だけ差し替える
+    // 共通の入力（日付・メモなど）は引き継ぎ、種目に固有の入力だけ差し替える
     setDraft(slot, {
-      ...n, id: d.id, date: d.date, startTime: d.startTime, memo: d.memo, photoIds: d.photoIds, planId: d.planId, createdAt: d.createdAt,
+      ...n, id: d.id, date: d.date, startTime: d.startTime, memo: d.memo, planId: d.planId, createdAt: d.createdAt,
       touched: d.touched || !!stash.current[genre],
     });
   };
@@ -94,20 +89,6 @@ export function RecordForm({ editId }: { editId?: string }) {
       setDraft('edit', undefined);
       back(`/records/${editId}`);
     } else back();
-  };
-
-  const addPhotos = async (files: FileList | null) => {
-    for (const f of [...(files ?? [])].slice(0, MAX_PHOTOS - d.photoIds.length)) {
-      try {
-        const id = uid();
-        await putPhoto(id, await shrinkImage(f, 1280));
-        const cur = getState().drafts[slot];
-        if (cur) set({ photoIds: [...cur.photoIds, id] });
-      } catch {
-        toast('写真を追加できませんでした');
-      }
-    }
-    if (file.current) file.current.value = '';
   };
 
   const pick = () => navigate(`/exercises?pick=${slot}&genre=${d.genre}`);
@@ -156,7 +137,7 @@ export function RecordForm({ editId }: { editId?: string }) {
           {!d.entries.length && !editId && templates.length > 0 && (
             <div className="from-tpl">
               <span>テンプレートから始める</span>
-              <div>{templates.map((t) => <button key={t.id} className="btn ghost" onClick={() => setDraft('new', { ...draftFromTemplate(t, d.date), memo: d.memo, photoIds: d.photoIds, startTime: d.startTime })}>{t.name}</button>)}</div>
+              <div>{templates.map((t) => <button key={t.id} className="btn ghost" onClick={() => setDraft('new', { ...draftFromTemplate(t, d.date), memo: d.memo, startTime: d.startTime })}>{t.name}</button>)}</div>
             </div>
           )}
         </>
@@ -183,19 +164,6 @@ export function RecordForm({ editId }: { editId?: string }) {
       </div>
       {strength && <label className="card cell"><span>ワークアウト名（任意）</span><input value={d.title} maxLength={30} placeholder="例：上半身" onChange={(e) => set({ title: e.target.value })} /></label>}
       <label className="card cell"><span>メモ（任意）</span><textarea rows={2} value={d.memo} maxLength={1000} placeholder="調子や気づいたこと" onChange={(e) => set({ memo: e.target.value })} /></label>
-      <div className="card cell">
-        <span>写真（任意）</span>
-        <div className="photos">
-          {d.photoIds.map((id) => (
-            <div key={id} className="photo-wrap">
-              <Photo id={id} />
-              <button className="photo-x" aria-label="写真を外す" onClick={() => set({ photoIds: d.photoIds.filter((x) => x !== id) })}><Icon name="close" size={12} sw={3} /></button>
-            </div>
-          ))}
-          {d.photoIds.length < MAX_PHOTOS && <button className="photo add" aria-label="写真を追加" onClick={() => file.current?.click()}><Icon name="camera" size={26} color="#a4b1bc" /></button>}
-          <input ref={file} type="file" accept="image/*" multiple hidden onChange={(e) => void addPhotos(e.target.files)} />
-        </div>
-      </div>
       <button className="btn block big-btn" onClick={save}>保存する</button>
       {time && <DurationSheet value={d.durationSec} onDone={(durationSec) => set({ durationSec })} onClose={() => setTime(false)} />}
     </main>

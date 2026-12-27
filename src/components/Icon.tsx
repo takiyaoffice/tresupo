@@ -26,12 +26,6 @@ const LINE: Record<string, ReactNode> = {
   plus: <path d="M12 4.5v15M4.5 12h15" />,
   close: <path d="m5.5 5.5 13 13M18.5 5.5l-13 13" />,
   check: <path d="m5 12.5 4.7 4.7L19 7.5" />,
-  camera: (
-    <>
-      <path d="M8.5 5.5 10 3.5h4l1.5 2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2z" />
-      <circle cx="12" cy="12.5" r="3.5" />
-    </>
-  ),
   search: (
     <>
       <circle cx="11" cy="11" r="7" />

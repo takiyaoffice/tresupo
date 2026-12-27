@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { ask, Header, LinkRow, NumInput, toast } from '../components/ui';
 import { Avatar } from './Menu';
 import { addMonths, isKey, jpFull, today } from '../lib/date';
-import { allPhotos } from '../lib/db';
 import { BODY_HEADER, importCsv, makeBackup, readBackup, RECORD_HEADER, recordRows, type ImportResult } from '../lib/backup';
 import { toCsv } from '../lib/csv';
 import { readText, saveFile, shrinkImage } from '../lib/file';
@@ -120,7 +119,7 @@ export function BackupScreen() {
     const when = new Date(b.exportedAt);
     const ok = await ask(`${Number.isNaN(when.getTime()) ? '' : `${when.toLocaleDateString('ja-JP')}に作成された`}バックアップ（運動の記録${b.state.records.length}件・身体データ${b.state.bodies.length}件）を復元します。現在のデータは置き換えられます。`, '復元する');
     if (!ok) return;
-    await replaceState(b.state, b.photos);
+    await replaceState(b.state);
     toast('データを復元しました');
     navigate('/', true);
   });
@@ -130,8 +129,8 @@ export function BackupScreen() {
       <Header title="バックアップ / 復元" />
       <section className="card about">
         <h2>バックアップ</h2>
-        <p>記録・予定・テンプレート・写真・設定をまとめて1つのファイルに保存します。機種変更の前や、月に1回の保存がおすすめです。</p>
-        <button className="btn block" disabled={busy} onClick={() => run(async () => { if (await saveFile(`tresupo-backup-${stamp()}.json`, JSON.stringify(makeBackup(getState(), await allPhotos())), 'application/json')) toast('バックアップを書き出しました'); })}>バックアップを作成</button>
+        <p>記録・予定・テンプレート・設定をまとめて1つのファイルに保存します。機種変更の前や、月に1回の保存がおすすめです。</p>
+        <button className="btn block" disabled={busy} onClick={() => run(async () => { if (await saveFile(`tresupo-backup-${stamp()}.json`, JSON.stringify(makeBackup(getState())), 'application/json')) toast('バックアップを書き出しました'); })}>バックアップを作成</button>
       </section>
       <section className="card about">
         <h2>復元</h2>

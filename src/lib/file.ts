@@ -28,7 +28,7 @@ export async function readText(file: File): Promise<string> {
   }
 }
 
-/** 写真を縮小して data URL にする（容量を抑え、位置情報などの EXIF も落とす） */
+/** 画像を縮小して data URL にする（容量を抑え、位置情報などの EXIF も落とす） */
 export async function shrinkImage(file: File, max: number, square = false): Promise<string> {
   const url = URL.createObjectURL(file);
   try {

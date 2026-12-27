@@ -49,7 +49,6 @@ export interface WorkoutRecord {
   sessionType: string;
   custom: { id: string; label: string; unit: string; value: string }[];
   memo: string;
-  photoIds: string[];
   planId: string;
   createdAt: number;
 }

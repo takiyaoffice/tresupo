@@ -11,7 +11,7 @@ import type { SetRow, WorkoutRecord } from '../src/types';
 const base = initialState();
 const rec = (date: string, over: Partial<WorkoutRecord> = {}): WorkoutRecord => ({
   id: date + Math.random(), date, startTime: '', genre: 'cardio', title: '', entries: [toEntry(base.exercises.find((e) => e.id === 'run')!)],
-  durationSec: 1800, distanceKm: 5, heartRate: null, calories: 300, sessionType: '', custom: [], memo: '', photoIds: [], planId: '', createdAt: 0, ...over,
+  durationSec: 1800, distanceKm: 5, heartRate: null, calories: 300, sessionType: '', custom: [], memo: '', planId: '', createdAt: 0, ...over,
 });
 const lift = (date: string, sets: SetRow[]) => rec(date, { genre: 'strength', entries: [toEntry(base.exercises[0], sets)], distanceKm: null });
 
@@ -107,8 +107,10 @@ describe('データの入出力', () => {
   });
   it('バックアップの往復と破損検出', () => {
     const s = { ...base, records: [rec(addDays('2025-05-20', 0))] };
-    const b = makeBackup(s, { p: 'data:image/jpeg;base64,AA' });
+    const b = makeBackup(s);
     expect(readBackup(JSON.stringify(b)).state).toEqual(s);
+    // 写真機能があった頃のバックアップも復元できる
+    expect(readBackup(JSON.stringify({ ...b, photos: { p: 'data:image/jpeg;base64,AA' } })).state).toEqual(s);
     expect(() => readBackup('{')).toThrow();
     expect(() => readBackup('{"app":"x"}')).toThrow();
     expect(() => readBackup(JSON.stringify({ ...b, state: { ...s, records: [{ id: 1 }] } }))).toThrow('壊れている');

@@ -9,11 +9,10 @@ export interface Backup {
   version: 1;
   exportedAt: string;
   state: AppState;
-  photos: Record<string, string>;
 }
 
-export const makeBackup = (state: AppState, photos: Record<string, string>): Backup => ({
-  app: 'tresupo', version: 1, exportedAt: new Date().toISOString(), state: { ...state, drafts: {} }, photos,
+export const makeBackup = (state: AppState): Backup => ({
+  app: 'tresupo', version: 1, exportedAt: new Date().toISOString(), state: { ...state, drafts: {} },
 });
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -48,15 +47,13 @@ export function readBackup(text: string): Backup {
       (r) =>
         isStr(r.id) && isKey(r.date) && isStr(r.startTime) && isStr(r.title) && isStr(r.memo) && isStr(r.sessionType) && isGenre(r.genre) &&
         isEntries(r.entries) && [r.durationSec, r.distanceKm, r.heartRate, r.calories].every(isNum) &&
-        every(r.custom, (c) => isStr(c.label) && isStr(c.unit) && isStr(c.value)) && Array.isArray(r.photoIds) && r.photoIds.every(isStr),
+        every(r.custom, (c) => isStr(c.label) && isStr(c.unit) && isStr(c.value)),
     ) &&
     every(s.bodies, (x) => isStr(x.id) && isKey(x.date) && isNum(x.weight) && isNum(x.bodyFat) && isStr(x.memo)) &&
     every(s.plans, (p) => isStr(p.id) && isKey(p.date) && isGenre(p.genre) && isStr(p.title) && isStr(p.startTime) && isStr(p.endTime)) &&
     Array.isArray(s.restDays) && s.restDays.every(isKey) && isObj(s.achieved) && isStr(s.noticeSeen);
-  const photos = isObj(b.photos) ? b.photos : {};
-  if (!ok || !Object.values(photos).every((p) => isStr(p) && p.startsWith('data:image/')))
-    throw new Error('ファイルの内容が壊れているため復元できません。');
-  return { ...(b as unknown as Backup), state: s as unknown as AppState, photos: photos as Record<string, string> };
+  if (!ok) throw new Error('ファイルの内容が壊れているため復元できません。');
+  return { ...(b as unknown as Backup), state: s as unknown as AppState };
 }
 
 export const BODY_HEADER = ['日付', '体重', '体脂肪率', 'メモ'];
@@ -184,7 +181,7 @@ export function importCsv(text: string, s: AppState, now: string): ImportResult 
       fresh.push({
         id: uid(), date, startTime: '', genre, title: '', entries: [toEntry(ex, sets)], durationSec: min == null ? null : Math.round(min * 60),
         distanceKm: toNum(at(r, c.km)), heartRate: null, calories: toNum(at(r, c.kcal)), sessionType: '', custom: [], memo: at(r, cMemo),
-        photoIds: [], planId: '', createdAt: Date.now(),
+        planId: '', createdAt: Date.now(),
       });
     added++;
   }

@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { getPhoto } from '../lib/db';
+import { useState } from 'react';
 import { clock, planLabel, templateNote, timeRange } from '../lib/format';
 import { mdw } from '../lib/date';
 import { maxWeight } from '../lib/stats';
@@ -18,22 +17,6 @@ export async function beginRecord(make: () => Draft) {
   const d = make();
   setDraft('new', d);
   navigate(`/record?date=${d.date}`);
-}
-
-export function Photo({ id, className }: { id: string; className?: string }) {
-  const [src, setSrc] = useState('');
-  const [big, setBig] = useState(false);
-  useEffect(() => {
-    let live = true;
-    getPhoto(id).then((d) => live && setSrc(d ?? ''), () => {});
-    return () => void (live = false);
-  }, [id]);
-  return (
-    <>
-      <button className={`photo ${className ?? ''}`} aria-label="写真を拡大" onClick={() => setBig(true)}>{src && <img src={src} alt="運動の写真" />}</button>
-      {big && <Sheet title="写真" onClose={() => setBig(false)}><img className="photo-big" src={src} alt="運動の写真" /></Sheet>}
-    </>
-  );
 }
 
 /** 1種目分のセット入力（記録・テンプレート共用） */

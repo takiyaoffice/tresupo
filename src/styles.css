@@ -167,13 +167,6 @@ label.metric:focus-within, label.cell:focus-within, .body-in:focus-within { box-
 .cell > input, .cell textarea { width: 100%; border: 0; outline: 0; background: none; resize: none; padding: 5px 0 0; font-size: 16px; field-sizing: content; }
 .cell textarea { min-height: 52px; }
 .memo { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 4px; font-size: 14.5px; }
-.photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; margin-top: 9px; }
-.photo { display: grid; place-items: center; width: 100%; aspect-ratio: 1.12; border-radius: 9px; overflow: hidden; background: #f1f4f6; }
-.photo img { width: 100%; height: 100%; object-fit: cover; }
-.photo.add { background: #fff; border: 1px solid #dfe6eb; }
-.photo-wrap { position: relative; }
-.photo-x { position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #44525e; color: #fff; border: 2px solid #fff; }
-.photo-big { width: 100%; max-height: 68dvh; object-fit: contain; border-radius: 10px; }
 .entry-head { display: flex; align-items: center; gap: 11px; margin-right: -12px; min-height: 30px; }
 .entry-head b { flex: 1; font-weight: 500; font-size: 15.5px; }
 .entry-head .icon-btn { margin: -8px 0; }

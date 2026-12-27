@@ -23,7 +23,7 @@ React + TypeScript + Vite。実行時の依存は React のみで、ルーター
 | --- | --- |
 | `src/types.ts` | データ構造 |
 | `src/store.ts` | 状態管理と保存、記録・予定・目標などの操作 |
-| `src/lib/db.ts` | IndexedDB（`kv`：状態、`photos`：写真） |
+| `src/lib/db.ts` | IndexedDB（`kv`：状態） |
 | `src/lib/stats.ts` / `game.ts` | 集計、経験値・レベル・連続記録・バッジ |
 | `src/lib/backup.ts` | バックアップの検証・復元、CSV 入出力 |
 | `src/data/defaults.ts` | 標準の種目・テンプレート・初期値 |

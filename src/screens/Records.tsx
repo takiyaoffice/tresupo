@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ExIcon, Icon } from '../components/Icon';
 import { ask, Chips, Header, toast } from '../components/ui';
-import { beginRecord, Photo } from '../components/record';
+import { beginRecord } from '../components/record';
 import { addTime, jpFull, mdw } from '../lib/date';
 import { clock, GENRES, genreLabel, num, pace, recordDetail, recordLabel, timeRange, uid, volume } from '../lib/format';
 import { byDateDesc } from '../lib/stats';
@@ -68,7 +68,6 @@ export function RecordDetail({ id }: { id: string }) {
         </section>
       ))}
       {r.memo && <div className="card cell"><span>メモ</span><p className="memo">{r.memo}</p></div>}
-      {r.photoIds.length > 0 && <div className="card cell"><span>写真</span><div className="photos">{r.photoIds.map((x) => <Photo key={x} id={x} />)}</div></div>}
       <button className="btn block" onClick={() => void beginRecord(() => draftFromRecord(r))}>同じ内容で記録する</button>
       <button className="btn ghost block" onClick={() => {
         const name = r.genre === 'strength' ? `${r.title || r.entries[0].name}トレーニング` : `${r.entries[0]?.name ?? '運動'}${r.distanceKm ? ` ${r.distanceKm}km` : ''}`;

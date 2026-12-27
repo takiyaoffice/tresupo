@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { initialState, toEntry } from './data/defaults';
-import { loadAll, prunePhotos, replaceAll, saveKeys } from './lib/db';
+import { loadAll, replaceAll, saveKeys } from './lib/db';
 import { addMonths, today, weekStart } from './lib/date';
 import { goalReached, lastSets, latest, byDateDesc } from './lib/stats';
 import { shortTitle, uid } from './lib/format';
@@ -51,8 +51,6 @@ export async function boot() {
   try {
     // 初回だけ初期値を書き込む（目標の開始日などを固定するため）
     if (await read()) await saveKeys(state as unknown as Record<string, unknown>);
-    const keep = new Set([...state.records, state.drafts.new, state.drafts.edit].flatMap((r) => r?.photoIds ?? []));
-    await prunePhotos(keep);
     void navigator.storage?.persist?.();
   } catch {
     failed = true;
@@ -66,20 +64,20 @@ export async function boot() {
   });
 }
 
-export async function replaceState(next: AppState, photos: Record<string, string>) {
-  await replaceAll(next as unknown as Record<string, unknown>, photos);
+export async function replaceState(next: AppState) {
+  await replaceAll(next as unknown as Record<string, unknown>);
   state = next;
   emit();
   channel?.postMessage('changed');
 }
-export const resetAll = () => replaceState(initialState(), {});
+export const resetAll = () => replaceState(initialState());
 
 /* ---------- 記録 ---------- */
 
 export function blankDraft(genre: Genre, date = today()): Draft {
   return {
     id: uid(), date, startTime: '', genre, title: '', entries: [], durationSec: null, distanceKm: null, heartRate: null,
-    calories: null, sessionType: '', custom: [], memo: '', photoIds: [], planId: '', createdAt: Date.now(), touched: false,
+    calories: null, sessionType: '', custom: [], memo: '', planId: '', createdAt: Date.now(), touched: false,
   };
 }
 
@@ -145,7 +143,7 @@ export function draftFromPlan(p: Plan): Draft {
 export function draftFromRecord(r: WorkoutRecord): Draft {
   return {
     ...r, entries: r.entries.map((e) => ({ ...e, sets: e.sets.map((s) => ({ ...s })) })),
-    id: uid(), date: today(), startTime: '', memo: '', photoIds: [], planId: '', createdAt: Date.now(), touched: true,
+    id: uid(), date: today(), startTime: '', memo: '', planId: '', createdAt: Date.now(), touched: true,
   };
 }
 
